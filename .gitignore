@@ -1,0 +1,9 @@
+node_modules/
+*.log*
+.DS_Store
+dist/
+
+# Local env files
+.env
+.env.*
+!.env.example

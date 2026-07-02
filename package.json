@@ -1,0 +1,27 @@
+{
+  "name": "halaxy-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "start:stdio": "node stdio.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "mcp",
+    "halaxy"
+  ],
+  "author": "",
+  "license": "ISC",
+  "description": "MCP server for Halaxy API",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.4",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.1",
+    "express": "^5.2.1"
+  }
+}
