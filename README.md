@@ -36,6 +36,14 @@ Server listens on `PORT` (default `8080`):
    - `MCP_API_KEY`
 4. After deploy, connect Cursor using `.cursor/mcp.json.example` as a template — set the `url` to your app's `/mcp` endpoint.
 
+### Practitioner scope
+
+All practitioner-related tools (practitioners, roles, appointments, schedules, slots) return data **only for the 33 active internal clinical staff** defined in `clinical-practitioners.js`. Administrators, bookkeepers, and external contacts (`EP-*`) are excluded.
+
+**Patient tools are not scoped** — `list_patients` and related endpoints return the full Halaxy patient list.
+
+To update the clinical staff allowlist, edit `clinical-practitioners.js`.
+
 ## Tools
 
 ### Patient Management

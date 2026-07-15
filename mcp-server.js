@@ -3,6 +3,14 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import { MCP_SCOPE_INSTRUCTIONS } from './clinical-practitioners.js';
+import {
+  applyPractitionerScope,
+  buildClinicalPractitionerBundle,
+  buildClinicalPractitionerRoleBundle,
+  isAllowedPractitionerId,
+  isPractitionerScopedTool,
+} from './practitioner-scope.js';
 
 let accessToken = null;
 
@@ -58,14 +66,14 @@ const TOOLS = [
   { name: 'list_patients', description: 'List all patients', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, status: { type: 'string' }, family: { type: 'string' }, given: { type: 'string' }, birthdate: { type: 'string' }, gender: { type: 'string' }, generalPractitioner: { type: 'string' } } } },
   { name: 'create_patient', description: 'Create a new patient', inputSchema: { type: 'object', properties: { patient: { type: 'object', description: 'FHIR Patient resource' } }, required: ['patient'] } },
   { name: 'update_patient', description: 'Update an existing patient', inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Patient ID' }, patient: { type: 'object', description: 'FHIR Patient resource with updates' } }, required: ['id', 'patient'] } },
-  { name: 'get_practitioner', description: 'Get practitioner by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_practitioners', description: 'List all practitioners', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, family: { type: 'string' }, given: { type: 'string' }, active: { type: 'string' } } } },
-  { name: 'get_practitioner_role', description: 'Get practitioner role by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_practitioner_roles', description: 'List all practitioner roles', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, practitioner: { type: 'string' }, organization: { type: 'string' }, active: { type: 'string' } } } },
+  { name: 'get_practitioner', description: 'Get clinical staff practitioner by ID (scoped allowlist only)', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'list_practitioners', description: 'List active internal clinical staff only (33 practitioners; excludes admin, bookkeeper, and external EP contacts)', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, family: { type: 'string' }, given: { type: 'string' }, active: { type: 'string' } } } },
+  { name: 'get_practitioner_role', description: 'Get practitioner role by ID (clinical staff only)', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'list_practitioner_roles', description: 'List practitioner roles for clinical staff only', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, practitioner: { type: 'string' }, organization: { type: 'string' }, active: { type: 'string' } } } },
   { name: 'get_organization', description: 'Get organization by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'list_organizations', description: 'List all organizations', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, name: { type: 'string' }, active: { type: 'string' }, type: { type: 'string' } } } },
-  { name: 'get_appointment', description: 'Get appointment by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_appointments', description: 'List all appointments', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, date: { type: 'string' }, status: { type: 'string' }, patient: { type: 'string' }, practitioner: { type: 'string' } } } },
+  { name: 'get_appointment', description: 'Get appointment by ID (clinical staff appointments only)', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'list_appointments', description: 'List appointments for clinical staff only. Patient queries are not scoped.', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, date: { type: 'string' }, status: { type: 'string' }, patient: { type: 'string' }, practitioner: { type: 'string' } } } },
   { name: 'create_appointment', description: 'Create a new appointment', inputSchema: { type: 'object', properties: { appointment: { type: 'object', description: 'FHIR Appointment resource' } }, required: ['appointment'] } },
   { name: 'get_encounter', description: 'Get encounter by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'list_encounters', description: 'List all encounters', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, patient: { type: 'string' }, date: { type: 'string' }, status: { type: 'string' } } } },
@@ -93,10 +101,10 @@ const TOOLS = [
   { name: 'list_immunizations', description: 'List all immunizations', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, patient: { type: 'string' }, vaccine_code: { type: 'string' }, date: { type: 'string' } } } },
   { name: 'get_location', description: 'Get location by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'list_locations', description: 'List all locations', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, name: { type: 'string' }, status: { type: 'string' } } } },
-  { name: 'get_schedule', description: 'Get schedule by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_schedules', description: 'List all schedules', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, actor: { type: 'string' }, date: { type: 'string' } } } },
-  { name: 'get_slot', description: 'Get slot by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
-  { name: 'list_slots', description: 'List all slots', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, schedule: { type: 'string' }, start: { type: 'string' }, status: { type: 'string' } } } },
+  { name: 'get_schedule', description: 'Get schedule by ID (clinical staff only)', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'list_schedules', description: 'List schedules for clinical staff only', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, actor: { type: 'string' }, date: { type: 'string' } } } },
+  { name: 'get_slot', description: 'Get slot by ID (clinical staff only)', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'list_slots', description: 'List slots for clinical staff only', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, schedule: { type: 'string' }, start: { type: 'string' }, status: { type: 'string' } } } },
   { name: 'get_referral', description: 'Get referral by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
   { name: 'list_referrals', description: 'List all referrals', inputSchema: { type: 'object', properties: { page: { type: 'integer' }, _count: { type: 'integer' }, pagination: { type: 'boolean' }, patient: { type: 'string' }, requester: { type: 'string' }, status: { type: 'string' } } } },
   { name: 'get_invoice', description: 'Get invoice by ID', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
@@ -159,6 +167,69 @@ const ENDPOINTS = {
 
 async function handleToolCall(name, args = {}) {
   const token = await getAccessToken();
+
+  async function fetchHalaxyJson(path, queryParams = {}, retry = true) {
+    const params = new URLSearchParams();
+    Object.entries(queryParams).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params.append(key, value);
+      }
+    });
+    const url = `${HALAXY_API_BASE}/${path}${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    const data = await response.json();
+    if (retry && data.resourceType === 'OperationOutcome' && data.issue?.[0]?.code === 'expired') {
+      accessToken = null;
+      const newToken = await getAccessToken(true);
+      const retryResponse = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${newToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      return retryResponse.json();
+    }
+    return data;
+  }
+
+  if (name === 'list_practitioners') {
+    const data = await buildClinicalPractitionerBundle(fetchHalaxyJson);
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  }
+
+  if (name === 'list_practitioner_roles') {
+    const data = await buildClinicalPractitionerRoleBundle(fetchHalaxyJson);
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
+  }
+
+  if (name === 'get_practitioner' && args.id && !isAllowedPractitionerId(args.id)) {
+    const data = {
+      resourceType: 'OperationOutcome',
+      issue: [{
+        severity: 'error',
+        code: 'forbidden',
+        diagnostics: `Practitioner ${args.id} is outside the clinical staff allowlist.`,
+      }],
+    };
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], isError: true };
+  }
+
+  if (name === 'list_appointments' && args.practitioner && !isAllowedPractitionerId(args.practitioner)) {
+    const data = {
+      resourceType: 'OperationOutcome',
+      issue: [{
+        severity: 'error',
+        code: 'forbidden',
+        diagnostics: `Practitioner ${args.practitioner} is outside the clinical staff allowlist.`,
+      }],
+    };
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], isError: true };
+  }
 
   if (name === 'create_patient') {
     const response = await fetch(`${HALAXY_API_BASE}/Patient`, {
@@ -236,13 +307,20 @@ async function handleToolCall(name, args = {}) {
     headers.Authorization = `Bearer ${newToken}`;
     const retryResponse = await fetch(url, { method, headers, body });
     const retryData = await retryResponse.json();
+    const scopedRetry = isPractitionerScopedTool(name)
+      ? await applyPractitionerScope(name, retryData, fetchHalaxyJson)
+      : retryData;
     return {
-      content: [{ type: 'text', text: JSON.stringify(retryData, null, 2) }],
+      content: [{ type: 'text', text: JSON.stringify(scopedRetry, null, 2) }],
     };
   }
 
+  const scopedData = isPractitionerScopedTool(name)
+    ? await applyPractitionerScope(name, data, fetchHalaxyJson)
+    : data;
+
   return {
-    content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],
+    content: [{ type: 'text', text: JSON.stringify(scopedData, null, 2) }],
   };
 }
 
@@ -256,6 +334,7 @@ export function createMcpServer() {
       capabilities: {
         tools: {},
       },
+      instructions: MCP_SCOPE_INSTRUCTIONS,
     }
   );
 

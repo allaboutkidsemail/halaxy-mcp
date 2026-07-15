@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "halaxy-mcp": {
-      "url": "https://your-app.ondigitalocean.app/mcp",
+      "url": "https://halaxy-mcp-r8wwb.ondigitalocean.app/mcp",
       "headers": {
         "Authorization": "Bearer ${env:MCP_API_KEY}"
       }
