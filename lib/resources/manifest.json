@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "apiTool": "get_reporting_guide",
+  "guides": [
+    {
+      "domain": "overview",
+      "title": "Halaxy FHIR (overview)",
+      "description": "halaxy-mcp envelope, practitioner allowlist, pagination, locations, and tool catalog.",
+      "resourceUri": "halaxy://reporting/guides/overview",
+      "file": "lib/resources/guides/overview.md"
+    },
+    {
+      "domain": "appointments",
+      "title": "Halaxy appointments & scheduling",
+      "description": "Appointments, slots, schedules, encounters — capacity vs delivered and status buckets.",
+      "resourceUri": "halaxy://reporting/guides/appointments",
+      "file": "lib/resources/guides/appointments.md"
+    },
+    {
+      "domain": "practitioners",
+      "title": "Halaxy practitioners",
+      "description": "Clinical allowlist, PR-* IDs, roles, and clinician-filtered appointment reports.",
+      "resourceUri": "halaxy://reporting/guides/practitioners",
+      "file": "lib/resources/guides/practitioners.md"
+    },
+    {
+      "domain": "patients",
+      "title": "Halaxy patients & referrals",
+      "description": "Patient search, referral funding breakdowns, and billing-related context.",
+      "resourceUri": "halaxy://reporting/guides/patients",
+      "file": "lib/resources/guides/patients.md"
+    }
+  ]
+}

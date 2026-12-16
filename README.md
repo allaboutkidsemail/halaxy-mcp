@@ -44,6 +44,18 @@ All practitioner-related tools (practitioners, roles, appointments, schedules, s
 
 To update the clinical staff allowlist, edit `clinical-practitioners.js`.
 
+## Reporting guides
+
+| Mechanism | Usage |
+|-----------|--------|
+| MCP tool | `get_reporting_guide` with `domain` = `overview`, `appointments`, `practitioners`, or `patients` |
+| MCP resource | `halaxy://reporting/guides/{domain}` |
+| Sync from dashboard | In aak-dashboard: `npm run openapi:sync-halaxy-mcp-registry` |
+
+## Tool result format
+
+Tool responses use the same envelope as **aak-dashboard-mcp**: JSON text content shaped as `{ "status": <http-code>, "body": <FHIR resource or message> }`. HTTP errors and FHIR `OperationOutcome` issues map to `status` ≥ 400 and `isError: true` on the MCP result.
+
 ## Tools
 
 ### Patient Management

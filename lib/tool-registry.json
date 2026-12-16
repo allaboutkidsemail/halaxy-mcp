@@ -1,0 +1,240 @@
+{
+  "_meta": {
+    "version": 1,
+    "purpose": "Read-only Halaxy FHIR MCP tools for Reporting Engine v2",
+    "service": "halaxy-mcp",
+    "url": "https://halaxy-mcp-r8wwb.ondigitalocean.app"
+  },
+  "domains": {
+    "appointments": {
+      "label": "Appointments",
+      "keywords": ["appointment", "appointments", "booking", "bookings", "session", "sessions", "calendar", "cancelled", "no show", "attended"]
+    },
+    "referrals": {
+      "label": "Referrals",
+      "keywords": ["referral", "referrals", "funding", "mental health care plan", "ndis", "epc", "cdmp"]
+    },
+    "patients": {
+      "label": "Patients",
+      "keywords": ["patient", "patients", "demographic", "new client", "initial session"]
+    },
+    "practitioners": {
+      "label": "Practitioners",
+      "keywords": ["practitioner", "practitioners", "clinician", "clinicians", "pr-", "capacity"]
+    },
+    "encounters": {
+      "label": "Encounters",
+      "keywords": ["encounter", "encounters", "clinical data", "face to face", "telehealth"]
+    },
+    "locations": {
+      "label": "Locations",
+      "keywords": ["location", "locations", "clinic", "wooloowin", "strathpine", "springwood", "mobile", "telehealth"]
+    },
+    "schedules": {
+      "label": "Schedules & Slots",
+      "keywords": ["schedule", "schedules", "slot", "slots", "availability", "capacity"]
+    },
+    "billing": {
+      "label": "Billing",
+      "keywords": ["invoice", "invoices", "payment", "payments", "billing", "charged"]
+    },
+    "clinical": {
+      "label": "Clinical records",
+      "keywords": ["condition", "observation", "procedure", "care plan", "diagnostic", "medication", "allergy"]
+    }
+  },
+  "tools": {
+    "list_appointments": {
+      "description": "List FHIR Appointment resources with optional date, status, patient, practitioner filters",
+      "domain": "appointments",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "date": { "type": "string", "description": "FHIR date filter e.g. ge2026-01-01 or 2026-06-04" },
+        "status": { "type": "string" },
+        "patient": { "type": "string" },
+        "practitioner": { "type": "string", "description": "Halaxy practitioner ID e.g. PR-140038" }
+      }
+    },
+    "get_appointment": {
+      "description": "Get a single FHIR Appointment by ID",
+      "domain": "appointments",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_referrals": {
+      "description": "List FHIR Referral resources",
+      "domain": "referrals",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "patient": { "type": "string" },
+        "requester": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "get_referral": {
+      "description": "Get a single FHIR Referral by ID",
+      "domain": "referrals",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_patients": {
+      "description": "List FHIR Patient resources",
+      "domain": "patients",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "status": { "type": "string" },
+        "family": { "type": "string" },
+        "given": { "type": "string" },
+        "birthdate": { "type": "string" },
+        "gender": { "type": "string" }
+      }
+    },
+    "get_patient": {
+      "description": "Get a single FHIR Patient by ID",
+      "domain": "patients",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_practitioners": {
+      "description": "List FHIR Practitioner resources",
+      "domain": "practitioners",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "family": { "type": "string" },
+        "given": { "type": "string" },
+        "active": { "type": "string" }
+      }
+    },
+    "get_practitioner": {
+      "description": "Get a single FHIR Practitioner by ID",
+      "domain": "practitioners",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_practitioner_roles": {
+      "description": "List FHIR PractitionerRole resources",
+      "domain": "practitioners",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "practitioner": { "type": "string" },
+        "organization": { "type": "string" },
+        "active": { "type": "string" }
+      }
+    },
+    "list_encounters": {
+      "description": "List FHIR Encounter resources",
+      "domain": "encounters",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "patient": { "type": "string" },
+        "practitioner": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "get_encounter": {
+      "description": "Get a single FHIR Encounter by ID",
+      "domain": "encounters",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_locations": {
+      "description": "List FHIR Location resources (clinics)",
+      "domain": "locations",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "name": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "get_location": {
+      "description": "Get a single FHIR Location by ID",
+      "domain": "locations",
+      "readOnly": true,
+      "parameters": { "id": { "type": "string", "required": true } }
+    },
+    "list_schedules": {
+      "description": "List FHIR Schedule resources",
+      "domain": "schedules",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "actor": { "type": "string" },
+        "active": { "type": "string" }
+      }
+    },
+    "list_slots": {
+      "description": "List FHIR Slot resources",
+      "domain": "schedules",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "schedule": { "type": "string" },
+        "start": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "list_invoices": {
+      "description": "List FHIR Invoice resources",
+      "domain": "billing",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" },
+        "patient": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "list_payments": {
+      "description": "List FHIR Payment resources",
+      "domain": "billing",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" }
+      }
+    },
+    "list_conditions": {
+      "description": "List FHIR Condition resources",
+      "domain": "clinical",
+      "readOnly": true,
+      "parameters": { "page": { "type": "integer" }, "_count": { "type": "integer" }, "patient": { "type": "string" } }
+    },
+    "list_observations": {
+      "description": "List FHIR Observation resources",
+      "domain": "clinical",
+      "readOnly": true,
+      "parameters": { "page": { "type": "integer" }, "_count": { "type": "integer" }, "patient": { "type": "string" } }
+    },
+    "list_procedures": {
+      "description": "List FHIR Procedure resources",
+      "domain": "clinical",
+      "readOnly": true,
+      "parameters": { "page": { "type": "integer" }, "_count": { "type": "integer" }, "patient": { "type": "string" } }
+    }
+  }
+}

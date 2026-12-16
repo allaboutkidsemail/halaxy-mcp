@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpServer } from './mcp-server.js';
+import { buildRequestContext } from './lib/request-context.js';
 
 const PORT = Number(process.env.PORT || 8080);
 const MCP_API_KEY = process.env.MCP_API_KEY;
@@ -46,7 +47,8 @@ function requireMcpAuth(req, res, next) {
 }
 
 async function handleMcpRequest(req, res) {
-  const server = createMcpServer();
+  const requestContext = buildRequestContext(req);
+  const server = createMcpServer(requestContext);
 
   try {
     const transport = new StreamableHTTPServerTransport({
@@ -80,6 +82,7 @@ const app = express();
 app.use(cors({
   origin: '*',
   exposedHeaders: ['Mcp-Session-Id'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Dashboard-Authorization'],
 }));
 
 app.get('/health', (_req, res) => {
