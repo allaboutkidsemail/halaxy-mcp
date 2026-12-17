@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "docs": [
+    {
+      "id": "capability-statement",
+      "title": "Halaxy Capability Statement",
+      "description": "GET /main/metadata — what resources and interactions the Halaxy FHIR server supports.",
+      "resourceUri": "halaxy://api-reference/capability-statement",
+      "file": "capability-statement.md",
+      "docsUrl": "https://developers.halaxy.com/reference/api_metadata_get"
+    },
+    {
+      "id": "search-parameters",
+      "title": "Halaxy Search Parameters",
+      "description": "GET /main/SearchParameter — valid search filters and FHIR query syntax for list_* tools.",
+      "resourceUri": "halaxy://api-reference/search-parameters",
+      "file": "search-parameters.md",
+      "docsUrl": "https://developers.halaxy.com/reference/findsearchparameters"
+    },
+    {
+      "id": "patient-schema",
+      "title": "Halaxy Patient schema",
+      "description": "Patient endpoints and field/extension schema for accurate patient and demographic reports.",
+      "resourceUri": "halaxy://api-reference/patient-schema",
+      "file": "patient-schema.md",
+      "docsUrl": "https://developers.halaxy.com/reference/patient#schema"
+    }
+  ]
+}

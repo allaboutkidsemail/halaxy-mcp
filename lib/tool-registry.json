@@ -104,6 +104,32 @@
       "readOnly": true,
       "parameters": { "id": { "type": "string", "required": true } }
     },
+    "export_patient_ids": {
+      "description": "Export patient references (GET /main/Patient/$export-ids)",
+      "domain": "patients",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" }
+      }
+    },
+    "get_capability_statement": {
+      "description": "Get Halaxy CapabilityStatement (GET /main/metadata)",
+      "domain": "clinical",
+      "readOnly": true,
+      "parameters": {}
+    },
+    "list_search_parameters": {
+      "description": "List Halaxy SearchParameter resources",
+      "domain": "clinical",
+      "readOnly": true,
+      "parameters": {
+        "page": { "type": "integer" },
+        "_count": { "type": "integer" },
+        "pagination": { "type": "boolean" }
+      }
+    },
     "list_practitioners": {
       "description": "List FHIR Practitioner resources",
       "domain": "practitioners",

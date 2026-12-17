@@ -52,17 +52,35 @@ To update the clinical staff allowlist, edit `clinical-practitioners.js`.
 | MCP resource | `halaxy://reporting/guides/{domain}` |
 | Sync from dashboard | In aak-dashboard: `npm run openapi:sync-halaxy-mcp-registry` |
 
+## API reference resources
+
+Condensed Halaxy developer docs for clearer tool use and better report interpretation:
+
+| MCP resource | Source |
+|--------------|--------|
+| `halaxy://api-reference/capability-statement` | [Capability Statement](https://developers.halaxy.com/reference/api_metadata_get) |
+| `halaxy://api-reference/search-parameters` | [Search Parameters](https://developers.halaxy.com/reference/findsearchparameters) |
+| `halaxy://api-reference/patient-schema` | [Patient schema](https://developers.halaxy.com/reference/patient#schema) |
+
+Live companions: `get_capability_statement`, `list_search_parameters`.
+
 ## Tool result format
 
 Tool responses use the same envelope as **aak-dashboard-mcp**: JSON text content shaped as `{ "status": <http-code>, "body": <FHIR resource or message> }`. HTTP errors and FHIR `OperationOutcome` issues map to `status` ≥ 400 and `isError: true` on the MCP result.
 
 ## Tools
 
+### Metadata & search
+- `get_capability_statement`: Halaxy CapabilityStatement (`GET /main/metadata`)
+- `list_search_parameters`: Supported search parameters (`GET /main/SearchParameter`)
+
 ### Patient Management
 - `get_patient`: Get patient by ID
 - `list_patients`: List all patients
 - `create_patient`: Create a new patient
-- `update_patient`: Update an existing patient
+- `update_patient`: Patch specific fields on a patient
+- `replace_patient`: Replace the entire patient record (`PUT`)
+- `export_patient_ids`: Export accessible patient references (`Patient/$export-ids`)
 
 ### Practitioner Management
 - `get_practitioner`: Get practitioner by ID

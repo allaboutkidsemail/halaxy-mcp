@@ -14,6 +14,7 @@ Reference for LLM agents, saved reports, and developers. Describes how **halaxy-
 |-----------|------------|
 | **MCP tool** | `get_reporting_guide` with `domain=appointments` (or `practitioners`, `patients`, `overview`) |
 | **MCP resource URI** | `halaxy://reporting/guides/{domain}` (bundled in halaxy-mcp after sync) |
+| **API reference resources** | `halaxy://api-reference/capability-statement`, `search-parameters`, `patient-schema` |
 | **Dashboard HTTP** | `GET /api/reporting/guide?domain=halaxy` (overview) |
 | **Condensed rules** | `GET /api/reporting/guide?domain=halaxy&format=prompt` |
 | **Catalog** | `GET /api/reporting/guide` (includes Halaxy domains) |
